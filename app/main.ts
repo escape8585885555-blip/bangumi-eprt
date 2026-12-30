@@ -32,6 +32,8 @@ log.setup((() => {
     const fileHandler = new log.FileHandler("INFO", {
       formatter: log.formatters.jsonFormatter,
       filename: config.app.LOG_FILE_PATH,
+      // 开发时逐条写入应用日志，生产环境保留默认缓冲。
+      bufferSize: config.app.DEV ? 0 : undefined,
     });
 
     globalThis.addEventListener("unload", fileHandler.flush);
