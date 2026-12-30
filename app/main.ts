@@ -34,11 +34,10 @@ log.setup((() => {
       filename: config.app.LOG_FILE_PATH,
     });
 
-    globalThis.addEventListener("unload", fileHandler.flush);
-    // 1 second。
-    // FIXME: 不知道为什么还是有些延迟，而且我用 k6 发了几千个请求生成一堆 log
-    // 后 log 文件更是一点动静都没有，要直到 ^C 时才会 flush。更谜的是如果不包在
-    // 匿名函数里，就会完全没有作用。
+    // Ctrl+C 默认直接终止进程。通过 Deno.exit 触发 unload，让 FileHandler
+    // 自己刷出剩余日志并关闭文件，同时保留 SIGINT 的退出码。
+    Deno.addSignalListener("SIGINT", () => Deno.exit(130));
+    // FIXME: k6 压测时日志长时间未写入的原因仍需确认。
     setInterval(() => fileHandler.flush(), 1000);
 
     logConfig.handlers!.file = fileHandler;
